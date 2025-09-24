@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wave Web Clone</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <style>
+    .icon-wave{
+        position: relative;
+        left: 420px;
+        bottom: 150px;
+    }
+    .bouton{
+      height: 100px;
+    }
+    .container{
+      padding-top: 0;
+    }
+    .list-group{
+      margin-bottom:30px;
+    }
+    .bouton-overlay {
+   position: relative; 
+   bottom: 30px; 
+   left: 16px;         
+   width:550px;
+   height: 100px;
+  /* box-shadow: 0 4px 8px rgba(0,0,0,0.2);  */
+}
+.form-control2{
+  width: 150px;
+  height: 30px;
+  border-radius: 50px;
+  border: none;
+  /* font-weight: bold; */
+  color: black;
+  
+}
+.recherche{
+  margin-left: 200px;
+  margin-bottom: 150px;
+}
+.couleur{
+  color: rgb(127, 101, 170) !important;
+}
+  </style>
+</head>
+<body class="bg-light w-50 p-5 m-2 mx-auto">
+
+  <!-- Ton interface existante -->
+  <div class="bg-info text-white rounded-4 pb-5 ">
+    <span class="m-3 fs-4"><i class="bi bi-gear"></i></span>
+    <div class="d-flex justify-content-center align-items-center">
+      <h2 id="soldeText" class="me-2 font-bold ">120.000F</h2>
+      <span onclick="iconSolde()" class="fs-4" style="cursor: pointer;"><i class="bi bi-eye-slash"></i></span>
+    </div>
+    <div class=" rounded-5 mx-auto mt-3" style="width: 200px;">
+      <img src="images/QR_code.webp" class="img-fluid" alt="QR Code">
+      <!-- <p class="text-center text-dark mt-2 mb-0 small">📷 Scanner</p> -->
+    </div>
+  </div>
+
+  <div class=" bouton-overlay bg-white d-flex justify-content-around rounded-4  mb-2 ">
+    <div class="text-center" data-bs-toggle="modal" data-bs-target="#depotModal">
+      <div class="fs-3"><i class="bi bi-arrow-down-circle-fill text-primary"></i></div>
+      <div class="small text-primary fw-bold">DEPOT</div>
+     </div>
+
+    <div class="text-center" data-bs-toggle="modal" data-bs-target="#transfertModal">
+      <div class="fs-3 "><i class="bi bi-person-circle text-info"></i></div>
+      <div class="small text-info fw-bold">TRANSFERT</div>
+    </div>
+    <div class="text-center" data-bs-toggle="modal" data-bs-target="#retraitModal">
+      <div class="fs-3"><i class="bi bi-arrow-up-circle-fill text-warning"></i></div>
+      <div class="small text-warning fw-bold">RETRAIT</div>
+   </div>
+  </div>
+  
+  <div class="position-relative mb-2  recherche ">
+  <input type="text" id="searchInput" class="form-control2 ps-5" placeholder="Rechercher">
+  <i class="bi bi-search position-absolute" style="top: 50%; left: 15px; transform: translateY(-50%); color: #aaa;"></i>
+</div>
+
+<ul id="historiqueList" class="list-group"></ul>
+
+
+
+  <div class="container">
+    <div class="mb-5">
+      <!-- <h5 class="text-center">Historique des opérations</h5> -->
+      <ul class="list-group mb-5" id="historiqueList"></ul>
+
+      <div class="d-flex justify-content-center mb-5">
+        <button id="voirPlusBtn" class="btn btn-sm fs-5 mb-5">Voir plus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Transfert -->
+  <div class="modal fade" id="transfertModal" tabindex="-1" aria-labelledby="transfertModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="transfertModalLabel">Transfert d'argent</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formTransfert">
+            <div class="mb-3">
+              <label for="destinataire" class="form-label">Destinataire</label>
+              <input type="text" class="form-control" id="destinataire" required>
+            </div>
+            <div class="mb-3">
+              <label for="montant" class="form-label">Montant à transférer (F)</label>
+              <input type="number" class="form-control" id="montant" required min="1">
+            </div>
+            <div class="mb-3">
+              <label for="frais" class="form-label">Frais (F)</label>
+              <input type="number" class="form-control" id="frais" placeholder="Frais 2%" min="0">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Envoyer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div> 
+
+  <!-- Toast Bootstrap -->
+  <div class="position-fixed bottom-0 end-0 p-3">
+    <div id="toastTransfert" class="toast align-items-center text-white bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMessage"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dépôt -->
+  <div class="modal fade" id="depotModal" tabindex="-1" aria-labelledby="depotModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="depotModalLabel">Dépôt d'argent</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formDepot">
+            <div class="mb-3">
+              <label for="montantDepot" class="form-label">Montant à déposer (F)</label>
+              <input type="number" class="form-control" id="montantDepot" required min="1">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Déposer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Retrait -->
+  <div class="modal fade" id="retraitModal" tabindex="-1" aria-labelledby="retraitModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="retraitModalLabel">Retrait d'argent</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formRetrait">
+            <div class="mb-3">
+              <label for="montantRetrait" class="form-label">Montant à retirer (F)</label>
+              <input type="number" class="form-control" id="montantRetrait" required min="1">
+            </div>
+            <button type="submit" class="btn btn-warning w-100">Retirer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script  src="index.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
